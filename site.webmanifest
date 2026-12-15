@@ -1,0 +1,9 @@
+{
+  "name": "COMCAP | Comité de Cacaoteros",
+  "short_name": "COMCAP",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf5",
+  "theme_color": "#173b29",
+  "lang": "es-CO"
+}

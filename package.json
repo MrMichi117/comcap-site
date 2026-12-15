@@ -1,0 +1,13 @@
+{
+  "name": "comcap-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio informativo de COMCAP, comité cacaotero de El Paujil y El Doncello, Caquetá.",
+  "scripts": {
+    "start": "node server.js",
+    "preview": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

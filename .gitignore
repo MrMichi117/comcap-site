@@ -1,0 +1,11 @@
+node_modules/
+.env
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Video duplicates not referenced by the site
+/video-comcap-institucional.mp4
+/assets/video/comcap-institucional.mp4
+/COMCAP.mp4
