@@ -20,9 +20,11 @@
   $('#filmDescription').textContent=data.copy.filmDescription;
   $('#contactDescription').textContent=data.copy.contact;
   $('#emailButton').href='mailto:'+data.organization.email;
-  $('#contactDetails').innerHTML='<a class="contact-item" href="mailto:'+esc(data.organization.email)+'"><span class="contact-item-icon" aria-hidden="true">✉</span><span><span class="contact-label">CORREO ELECTRÓNICO</span><strong>'+esc(data.organization.email)+'</strong></span><span class="contact-arrow" aria-hidden="true"></span></a>'+data.organization.phones.map((phone,i)=>'<a class="contact-item" href="tel:+57'+esc(phone)+'"><span class="contact-item-icon" aria-hidden="true">'+(i===0?'◔':'◌')+'</span><span><span class="contact-label">TELÉFONO · CELULAR</span><strong>+57 '+esc(phone)+'</strong></span><span class="contact-arrow" aria-hidden="true"></span></a>').join('')+'<a class="contact-item" href="'+esc(data.organization.facebook)+'" target="_blank" rel="noopener noreferrer"><span class="contact-item-icon contact-facebook" aria-hidden="true">f</span><span><span class="contact-label">RED SOCIAL</span><strong>Facebook · COMCAP</strong></span><span class="contact-arrow" aria-hidden="true"></span></a><p class="contact-address-note">Cobertura documentada: El Paujil y El Doncello, Caquetá. <span>'+cite('contact','Contacto oficial')+'</span></p>';
-  $('#footerDescriptor').textContent=data.copy.footerDescriptor;
-  $('#footerContact').innerHTML='<a class="footer-contact-link" href="'+esc(data.organization.facebook)+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span>Facebook</a><a class="footer-contact-link" href="'+esc(data.organization.instagram)+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span>Instagram</a><a class="footer-contact-link" href="mailto:'+esc(data.organization.email)+'"><span aria-hidden="true">✉</span>'+esc(data.organization.email)+'</a>'+data.organization.phones.map(phone=>'<div class="footer-phone-group"><strong>+57 '+esc(phone)+'</strong><a href="tel:+57'+esc(phone)+'">Llamar</a><a href="https://wa.me/57'+esc(phone)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>').join('');
+  const phone=data.organization.phones[0];
+  const whatsapp='https://wa.me/57'+esc(phone);
+  $('#contactDetails').innerHTML='<a class="contact-item" href="mailto:'+esc(data.organization.email)+'"><span class="contact-item-icon" aria-hidden="true">✉</span><span><span class="contact-label">CORREO ELECTRÓNICO</span><strong>'+esc(data.organization.email)+'</strong></span><span class="contact-arrow" aria-hidden="true"></span></a><a class="contact-item" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer"><span class="contact-item-icon" aria-hidden="true">◔</span><span><span class="contact-label">WHATSAPP</span><strong>+57 '+esc(phone)+'</strong></span><span class="contact-arrow" aria-hidden="true"></span></a><a class="contact-item" href="'+esc(data.organization.facebook)+'" target="_blank" rel="noopener noreferrer"><span class="contact-item-icon contact-facebook" aria-hidden="true">f</span><span><span class="contact-label">RED SOCIAL</span><strong>Facebook · COMCAP</strong></span><span class="contact-arrow" aria-hidden="true"></span></a>';
+
+  $('#footerContact').innerHTML='<a class="footer-contact-link" href="'+esc(data.organization.facebook)+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span>Facebook</a><a class="footer-contact-link" href="'+esc(data.organization.instagram)+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span>Instagram</a><a class="footer-contact-link" href="mailto:'+esc(data.organization.email)+'"><span aria-hidden="true">✉</span>'+esc(data.organization.email)+'</a><div class="footer-phone-group"><strong>+57 '+esc(phone)+'</strong><a href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a></div>';
   $('#footerCopyright').innerHTML='© <span data-current-year></span> <strong>COMCAP</strong>. <span>Contenido informativo.</span>';
   document.querySelectorAll('[data-current-year]').forEach(node=>{node.textContent=String(new Date().getFullYear());});
   document.title='COMCAP | Cacao y desarrollo rural en Caquetá';
@@ -31,9 +33,10 @@
   window.addEventListener('scroll',scroll,{passive:true});scroll();
   const navigation=$('#siteNavigation');
   const menuToggle=$('.navbar-toggler');
-  const setMenuOpen=open=>{navigation.classList.remove('collapsing');navigation.style.height='';navigation.classList.add('collapse');navigation.classList.toggle('show',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Cerrar menú de navegación':'Abrir menú de navegación');};
+  const setMenuOpen=open=>{navigation.classList.remove('collapsing');navigation.style.height='';navigation.classList.add('collapse');navigation.classList.toggle('show',open);header.classList.toggle('is-menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Cerrar menú de navegación':'Abrir menú de navegación');};
   menuToggle.addEventListener('click',()=>setMenuOpen(!navigation.classList.contains('show')));
-  navigation.addEventListener('click',event=>{const link=event.target.closest('.nav-link');if(link){setActiveSection(link.getAttribute('href').slice(1));setMenuOpen(false);}});
+  navigation.addEventListener('click',event=>{const link=event.target.closest('.nav-link,.nav-contact');if(link){setActiveSection(link.getAttribute('href').slice(1));setMenuOpen(false);}});
+  header.addEventListener('keydown',event=>{if(event.key==='Escape'&&navigation.classList.contains('show')){setMenuOpen(false);menuToggle.focus();}});
   const navLinks=[...document.querySelectorAll('#mainNav .nav-link')],contactLink=$('.nav-contact');
   const navTargets=[...navLinks.map(link=>document.querySelector(link.getAttribute('href'))),document.querySelector(contactLink.getAttribute('href'))].filter(Boolean);
   const setActiveSection=id=>{
@@ -44,8 +47,20 @@
   window.addEventListener('scroll',updateActiveSection,{passive:true});window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(navTargets.some(section=>section.id===id))setActiveSection(id);});updateActiveSection();
   const film=$('#comcapVideo'),poster=$('#videoPoster');
   const loadVideo=video=>{const source=video.querySelector('source[data-src]');if(source&&!source.src){source.src=source.dataset.src;video.load();}};
-  const heroLaunch=$('.hero-video-launch'),heroVideo=$('#heroVideo');
-  if(heroLaunch&&heroVideo)heroLaunch.addEventListener('click',async(event)=>{const video=heroVideo;loadVideo(video);event.currentTarget.classList.add('is-hidden');video.classList.add('is-active');try{await video.play();}catch{event.currentTarget.classList.remove('is-hidden');video.classList.remove('is-active');}});
+  const backgroundVideo=$('.hero-cacao-video');
+  const mobileVideo=window.matchMedia('(max-width: 767.98px)');
+  const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const selectBackgroundVideo=()=>{
+    const source=backgroundVideo.querySelector('source');
+    if(motionPreference.matches){backgroundVideo.pause();return;}
+    const url=mobileVideo.matches?source.dataset.mobile:source.dataset.desktop;
+    if(source.getAttribute('src')!==url){source.src=url;backgroundVideo.load();}
+    backgroundVideo.play().catch(()=>{});
+  };
+  selectBackgroundVideo();
+  mobileVideo.addEventListener('change',selectBackgroundVideo);
+  motionPreference.addEventListener('change',selectBackgroundVideo);
+
   $('.video-trigger').addEventListener('click',async()=>{loadVideo(film);film.classList.add('is-playing');poster.classList.add('is-hidden');try{await film.play();}catch{film.classList.remove('is-playing');poster.classList.remove('is-hidden');}});
   film.addEventListener('ended',()=>{film.classList.remove('is-playing');poster.classList.remove('is-hidden');});
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('[data-aos]').forEach(element=>{element.removeAttribute('data-aos');element.removeAttribute('data-aos-delay');});}else if(window.AOS)window.AOS.init({duration:680,once:true,offset:56,easing:'ease-out-cubic'});
